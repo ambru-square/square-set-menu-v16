@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Square for Restaurants — Set Menu Prototype v16</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;}
+:root{
+  --color-background-primary:#ffffff;
+  --color-background-secondary:#f5f5f5;
+  --color-background-tertiary:#ebebeb;
+  --color-text-primary:#1a1a1a;
+  --color-text-secondary:#666;
+  --color-text-tertiary:#999;
+  --color-border-tertiary:rgba(0,0,0,0.1);
+  --color-border-secondary:rgba(0,0,0,0.2);
+  --border-radius-md:8px;
+  --border-radius-lg:12px;
+  --font-sans:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;
+}
+body{background:#f0f0f0;display:flex;align-items:flex-start;justify-content:center;min-height:100vh;padding:20px;}
+.app{display:flex;flex-direction:column;background:var(--color-background-tertiary);border-radius:var(--border-radius-lg);overflow:hidden;border:0.5px solid var(--color-border-tertiary);min-height:600px;width:100%;max-width:960px;}
+.top-bar{display:flex;background:var(--color-background-primary);border-bottom:0.5px solid var(--color-border-tertiary);}
+.tab{padding:11px 14px;font-size:12px;font-weight:500;cursor:pointer;color:var(--color-text-secondary);border-bottom:2px solid transparent;border-right:0.5px solid var(--color-border-tertiary);}
+.tab.active{color:var(--color-text-primary);border-bottom-color:#185FA5;}
+.tab:hover:not(.active){background:var(--color-background-secondary);}
+.screen{display:none;}
+.screen.active{display:flex;flex:1;}
+.pos-left{flex:1.2;background:var(--color-background-secondary);padding:10px;display:flex;flex-direction:column;gap:8px;overflow-y:auto;}
+.pos-right{width:285px;background:var(--color-background-primary);border-left:0.5px solid var(--color-border-tertiary);display:flex;flex-direction:column;}
+.slabel{font-size:10px;font-weight:500;color:var(--color-text-tertiary);text-transform:uppercase;letter-spacing:.06em;margin-bottom:5px;}
+.igrid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;}
+.ibtn{background:var(--color-background-primary);border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-md);padding:9px 5px;cursor:pointer;text-align:center;transition:all .12s;}
+.ibtn:hover{border-color:var(--color-border-secondary);background:var(--color-background-secondary);}
+.ibtn.combo{border:1.5px solid #185FA5;background:#E6F1FB;}
+.ibtn.combo .iname{color:#0C447C;}
+.ibtn.combo .iprice{color:#185FA5;}
+.iname{font-size:11px;font-weight:500;color:var(--color-text-primary);display:block;}
+.iprice{font-size:10px;color:var(--color-text-secondary);display:block;margin-top:1px;}
+.bill-hdr{padding:10px 12px;border-bottom:0.5px solid var(--color-border-tertiary);display:flex;align-items:center;justify-content:space-between;}
+.bill-hdr-left{display:flex;flex-direction:column;gap:1px;}
+.bill-title{font-size:13px;font-weight:500;color:var(--color-text-primary);}
+.bill-table-num{font-size:18px;font-weight:500;color:#185FA5;line-height:1.2;}
+.bill-sub{font-size:11px;color:var(--color-text-secondary);}
+.back-btn{font-size:11px;color:#185FA5;cursor:pointer;background:none;border:none;padding:2px 6px;border-radius:4px;white-space:nowrap;}
+.back-btn:hover{background:#E6F1FB;}
+.bill-scroll{flex:1;overflow-y:auto;overflow-x:hidden;}
+.bill-ftr{padding:8px 12px;border-top:0.5px solid var(--color-border-tertiary);}
+.bill-total{display:flex;justify-content:space-between;font-size:14px;font-weight:500;color:var(--color-text-primary);margin-bottom:6px;}
+.btn-row{display:flex;gap:5px;margin-bottom:5px;}
+.send-btn{flex:1;background:#1D9E75;color:white;border:none;border-radius:var(--border-radius-md);padding:8px 4px;font-size:11px;font-weight:500;cursor:pointer;white-space:nowrap;}
+.send-btn:hover{background:#0F6E56;}
+.send-btn:disabled{background:var(--color-background-secondary);color:var(--color-text-tertiary);cursor:default;}
+.fire-btn{flex:1;background:#BA7517;color:white;border:none;border-radius:var(--border-radius-md);padding:8px 4px;font-size:11px;font-weight:500;cursor:pointer;white-space:nowrap;}
+.fire-btn:hover{background:#854F0B;}
+.fire-btn:disabled{background:var(--color-background-secondary);color:var(--color-text-tertiary);cursor:default;}
+.now-btn{flex:1;background:#534AB7;color:white;border:none;border-radius:var(--border-radius-md);padding:8px 4px;font-size:11px;font-weight:500;cursor:pointer;white-space:nowrap;}
+.now-btn:hover{background:#3C3489;}
+.now-btn:disabled{background:var(--color-background-secondary);color:var(--color-text-tertiary);cursor:default;}
+.charge-btn{width:100%;background:#185FA5;color:white;border:none;border-radius:var(--border-radius-md);padding:9px;font-size:13px;font-weight:500;cursor:pointer;}
+.charge-btn:hover{background:#0C447C;}
+.course-section{border-bottom:0.5px solid var(--color-border-tertiary);}
+.course-header{display:flex;align-items:center;justify-content:space-between;padding:7px 12px;cursor:pointer;user-select:none;}
+.course-header:hover{background:var(--color-background-secondary);}
+.course-header.active-course{background:#E6F1FB;}
+.course-header.fired-course{background:var(--color-background-secondary);}
+.course-label{font-size:11px;font-weight:500;color:var(--color-text-secondary);display:flex;align-items:center;gap:6px;flex-wrap:wrap;}
+.course-header.active-course .course-label{color:#185FA5;}
+.active-dot{width:6px;height:6px;border-radius:50%;background:#185FA5;display:none;}
+.course-header.active-course .active-dot{display:inline-block;}
+.fired-badge{font-size:9px;background:#C0DD97;color:#27500A;border-radius:3px;padding:1px 5px;font-weight:500;}
+.next-badge{font-size:9px;background:#FAC775;color:#412402;border-radius:3px;padding:1px 5px;font-weight:500;}
+.new-badge{font-size:9px;background:#EEEDFE;color:#3C3489;border-radius:3px;padding:1px 5px;font-weight:500;}
+.course-items{padding:4px 8px 6px;min-height:20px;transition:background .1s;}
+.course-items.drop-target{background:#EAF3DE;border-radius:6px;}
+.bitem-wrap{position:relative;overflow:hidden;border-radius:6px;margin-bottom:3px;transition:opacity .3s;}
+.bitem-wrap.fired{opacity:0.35;}
+.bitem-bg{position:absolute;inset:0;background:#FCEBEB;display:flex;align-items:center;padding-left:10px;border-radius:6px;pointer-events:none;}
+.bitem-bg-icon{font-size:12px;color:#A32D2D;opacity:0;}
+.bitem{display:flex;justify-content:space-between;align-items:flex-start;padding:5px 7px;border-radius:6px;border:0.5px solid transparent;background:var(--color-background-primary);position:relative;user-select:none;}
+.bitem.draggable{cursor:grab;}
+.bitem.draggable:active{cursor:grabbing;}
+.bitem.setmenu-hdr{background:#E6F1FB;border:0.5px solid #B5D4F4;}
+.bitem.new-item{border:0.5px solid #AFA9EC;background:#EEEDFE;}
+.bname{font-size:12px;font-weight:500;color:var(--color-text-primary);}
+.bmeta{font-size:10px;color:var(--color-text-secondary);margin-top:1px;}
+.bmod-charge{font-size:10px;color:#1D9E75;font-weight:500;margin-top:1px;}
+.bprice{font-size:12px;font-weight:500;color:var(--color-text-primary);white-space:nowrap;}
+.bprice.struck{color:var(--color-text-tertiary);text-decoration:line-through;font-weight:400;}
+.hint-bar{font-size:10px;color:var(--color-text-tertiary);text-align:center;padding:4px 0 2px;font-style:italic;}
+.add-course-btn{display:flex;align-items:center;gap:6px;padding:8px 12px;font-size:11px;color:var(--color-text-tertiary);cursor:pointer;width:100%;background:none;border:none;text-align:left;}
+.add-course-btn:hover{color:#185FA5;}
+.plus-icon{width:14px;height:14px;border-radius:50%;border:1px solid var(--color-border-secondary);display:flex;align-items:center;justify-content:center;font-size:11px;line-height:1;}
+.add-course-btn:hover .plus-icon{border-color:#185FA5;color:#185FA5;}
+.pos-wrapper{display:flex;flex:1;position:relative;min-height:520px;}
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,.42);display:flex;align-items:center;justify-content:center;z-index:1000;}
+.modal{background:var(--color-background-primary);border-radius:var(--border-radius-lg);width:440px;max-height:92vh;overflow:hidden;display:flex;flex-direction:column;border:0.5px solid var(--color-border-tertiary);}
+.mhdr{padding:12px 14px;border-bottom:0.5px solid var(--color-border-tertiary);display:flex;align-items:center;justify-content:space-between;}
+.mtitle{font-size:13px;font-weight:500;color:var(--color-text-primary);}
+.msub{font-size:11px;color:var(--color-text-secondary);margin-top:1px;}
+.mbody{padding:10px;overflow-y:auto;flex:1;}
+.msec{margin-bottom:12px;}
+.msec-head{font-size:10px;font-weight:500;color:var(--color-text-tertiary);text-transform:uppercase;letter-spacing:.06em;margin-bottom:6px;padding-bottom:3px;border-bottom:0.5px solid var(--color-border-tertiary);}
+.mitem{display:flex;align-items:center;justify-content:space-between;padding:7px 9px;border-radius:var(--border-radius-md);cursor:pointer;margin-bottom:3px;border:0.5px solid transparent;transition:background .1s;}
+.mitem:hover{background:var(--color-background-secondary);}
+.mitem.sel{background:#E6F1FB;border-color:#B5D4F4;}
+.mil{display:flex;align-items:center;gap:8px;}
+.micon{width:26px;height:26px;border-radius:5px;background:var(--color-background-secondary);display:flex;align-items:center;justify-content:center;font-size:13px;}
+.mname{font-size:12px;font-weight:500;color:var(--color-text-primary);}
+.mmeta{font-size:10px;color:var(--color-text-secondary);}
+.mir{text-align:right;display:flex;align-items:center;gap:8px;}
+.pzero{font-size:11px;font-weight:500;color:#3B6D11;white-space:nowrap;}
+.chk{width:16px;height:16px;border-radius:50%;border:1.5px solid var(--color-border-secondary);background:var(--color-background-secondary);display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;}
+.chk.on{background:#185FA5;border-color:#185FA5;}
+.chk.on::after{content:'';display:block;width:5px;height:3px;border-left:2px solid #fff;border-bottom:2px solid #fff;transform:rotate(-45deg) translate(1px,-1px);}
+.mftr{padding:10px 12px;border-top:0.5px solid var(--color-border-tertiary);display:flex;justify-content:space-between;align-items:center;}
+.mcount{font-size:12px;color:var(--color-text-secondary);}
+.madd{background:#185FA5;color:white;border:none;border-radius:var(--border-radius-md);padding:7px 16px;font-size:12px;font-weight:500;cursor:pointer;}
+.madd:hover{background:#0C447C;}
+.madd:disabled{background:var(--color-background-secondary);color:var(--color-text-tertiary);cursor:default;}
+.xbtn{background:none;border:none;cursor:pointer;color:var(--color-text-secondary);font-size:17px;line-height:1;padding:2px 5px;border-radius:4px;}
+.xbtn:hover{background:var(--color-background-secondary);}
+.qty-stepper{display:flex;align-items:center;gap:5px;}
+.qty-btn{width:22px;height:22px;border-radius:50%;border:0.5px solid var(--color-border-secondary);background:var(--color-background-secondary);cursor:pointer;font-size:14px;display:flex;align-items:center;justify-content:center;color:var(--color-text-primary);}
+.qty-btn:hover{background:var(--color-background-tertiary);}
+.qty-val{font-size:13px;font-weight:500;min-width:18px;text-align:center;color:var(--color-text-primary);}
+.sm-qty-row{display:flex;align-items:center;gap:10px;padding:10px;background:var(--color-background-secondary);border-radius:var(--border-radius-md);margin-bottom:10px;border:0.5px solid var(--color-border-tertiary);}
+.sm-qty-label{font-size:12px;font-weight:500;color:var(--color-text-primary);flex:1;}
+.sm-course-btn{width:100%;padding:9px 12px;margin-bottom:5px;background:var(--color-background-secondary);border:0.5px solid var(--color-border-secondary);border-radius:var(--border-radius-md);cursor:pointer;text-align:left;font-size:12px;font-weight:500;color:var(--color-text-primary);display:flex;justify-content:space-between;align-items:center;transition:background .1s;}
+.sm-course-btn:hover{background:var(--color-background-tertiary);}
+.sm-course-btn.open{background:#E6F1FB;border-color:#185FA5;color:#0C447C;}
+.sm-course-panel{background:var(--color-background-secondary);border-radius:var(--border-radius-md);padding:8px;margin-bottom:8px;border:0.5px solid var(--color-border-tertiary);}
+.sm-course-summary{font-size:10px;color:var(--color-text-secondary);margin-top:2px;font-weight:400;}
+.sm-entry{background:var(--color-background-primary);border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-md);padding:8px 10px;margin-bottom:5px;}
+.sm-entry-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;}
+.sm-entry-name{font-size:12px;font-weight:500;color:var(--color-text-primary);}
+.sm-entry-remove{background:none;border:none;cursor:pointer;color:var(--color-text-tertiary);font-size:13px;padding:0 3px;border-radius:3px;}
+.sm-entry-remove:hover{color:#A32D2D;background:#FCEBEB;}
+.sm-mod-row{display:flex;gap:5px;flex-wrap:wrap;margin-bottom:4px;}
+.sm-mod-opt{font-size:10px;padding:3px 7px;border-radius:10px;border:0.5px solid var(--color-border-secondary);cursor:pointer;background:var(--color-background-secondary);color:var(--color-text-secondary);transition:all .1s;}
+.sm-mod-opt.sel{background:#185FA5;color:white;border-color:#185FA5;}
+.floor-wrap{flex:1;padding:16px;display:flex;flex-direction:column;gap:14px;}
+.floor-top{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;}
+.floor-title{font-size:15px;font-weight:500;color:var(--color-text-primary);}
+.floor-legend{display:flex;gap:14px;align-items:center;flex-wrap:wrap;}
+.leg-item{display:flex;align-items:center;gap:5px;font-size:11px;color:var(--color-text-secondary);}
+.leg-dot{width:10px;height:10px;border-radius:2px;}
+.floor-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;}
+.table-card{background:var(--color-background-primary);border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-lg);padding:14px 12px;cursor:pointer;transition:all .15s;display:flex;flex-direction:column;gap:5px;min-height:90px;}
+.table-card:hover{border-color:var(--color-border-secondary);transform:translateY(-1px);}
+.table-card.open{background:#FFF8E6;border-color:#FAC775;}
+.table-card.sent{background:#EAF3DE;border-color:#97C459;}
+.table-card.active-t{border:2px solid #185FA5;}
+.t-num{font-size:16px;font-weight:500;color:var(--color-text-primary);}
+.table-card.open .t-num,.table-card.active-t .t-num{color:#633806;}
+.table-card.sent .t-num{color:#3B6D11;}
+.t-status{font-size:11px;color:var(--color-text-secondary);}
+.table-card.open .t-status{color:#854F0B;font-weight:500;}
+.table-card.sent .t-status{color:#3B6D11;font-weight:500;}
+.t-total{font-size:13px;font-weight:500;margin-top:auto;}
+.table-card.open .t-total{color:#633806;}
+.table-card.sent .t-total{color:#3B6D11;}
+.t-pill{font-size:9px;padding:2px 6px;border-radius:10px;font-weight:500;display:inline-block;width:fit-content;}
+.open .t-pill{background:#FAC775;color:#412402;}
+.sent .t-pill{background:#97C459;color:#173404;}
+.kds-wrap{flex:1;display:flex;flex-direction:column;background:#111;min-height:520px;}
+.kds-topbar{background:#1a1a1a;border-bottom:1px solid #333;padding:10px 16px;display:flex;align-items:center;gap:10px;flex-wrap:wrap;}
+.kds-title{font-size:13px;font-weight:500;color:#fff;margin-right:4px;}
+.kds-sep{width:1px;height:16px;background:#444;margin:0 2px;flex-shrink:0;}
+.kds-toggle{display:flex;align-items:center;gap:5px;cursor:pointer;user-select:none;}
+.kds-toggle input[type=checkbox]{accent-color:#1D9E75;width:13px;height:13px;cursor:pointer;}
+.kds-toggle span{font-size:11px;color:#888;}
+.kds-toggle input:checked+span{color:#eee;}
+.kds-body{flex:1;padding:14px;overflow-y:auto;display:flex;flex-wrap:wrap;gap:12px;align-content:flex-start;}
+.kds-empty{flex:1;display:flex;align-items:center;justify-content:center;color:#555;font-size:13px;}
+.docket{background:#1e1e1e;border:1px solid #333;border-radius:8px;padding:12px;width:220px;flex-shrink:0;}
+.docket-hdr{border-bottom:1px solid #333;padding-bottom:8px;margin-bottom:8px;}
+.docket-table{font-size:13px;font-weight:500;color:#fff;}
+.docket-time{font-size:10px;color:#555;margin-top:2px;}
+.docket-course{margin-bottom:10px;}
+.docket-course-label{font-size:9px;font-weight:500;color:#555;text-transform:uppercase;letter-spacing:.06em;margin-bottom:5px;}
+.docket-item-block{padding:5px 7px;border-radius:5px;margin-bottom:4px;border:1px solid transparent;}
+.docket-item-block.unfired{cursor:default;}
+.docket-item-block.fired{cursor:pointer;border-color:#2a2a2a;}
+.docket-item-block.fired:hover{background:#252525;border-color:#3a3a3a;}
+.docket-item-name{font-size:13px;font-weight:500;color:#2a2a2a;line-height:1.3;}
+.docket-item-mod{font-size:10px;color:#222;margin-top:2px;padding-left:2px;line-height:1.4;}
+.docket-item-block.fired .docket-item-name{color:#fff;}
+.docket-item-block.fired .docket-item-mod{color:#aaa;}
+.bo-layout{display:flex;flex:1;}
+.bo-sb{width:170px;background:var(--color-background-primary);border-right:0.5px solid var(--color-border-tertiary);padding:10px 0;}
+.bo-nav{padding:7px 14px;font-size:13px;cursor:pointer;color:var(--color-text-secondary);border-left:2px solid transparent;}
+.bo-nav.active{color:#185FA5;border-left-color:#185FA5;font-weight:500;background:#E6F1FB;}
+.bo-nav:hover:not(.active){background:var(--color-background-secondary);}
+.bo-main{flex:1;padding:14px;overflow-y:auto;}
+.bo-card{background:var(--color-background-primary);border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-lg);padding:14px;margin-bottom:10px;}
+.bo-ch{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;}
+.bo-ct{font-size:13px;font-weight:500;color:var(--color-text-primary);}
+.tag{font-size:10px;border-radius:4px;padding:2px 6px;font-weight:500;}
+.tag-blue{background:#E6F1FB;color:#0C447C;}
+.tag-green{background:#EAF3DE;color:#3B6D11;}
+.tag-amber{background:#FAEEDA;color:#633806;}
+.tag-purple{background:#EEEDFE;color:#3C3489;}
+.lib-item{display:flex;align-items:center;justify-content:space-between;padding:8px 10px;border-radius:var(--border-radius-md);border:0.5px solid var(--color-border-tertiary);margin-bottom:6px;background:var(--color-background-secondary);cursor:pointer;transition:background .1s;}
+.lib-item:hover{background:var(--color-background-tertiary);}
+.lib-item.expanded{border-color:#185FA5;background:#E6F1FB;}
+.li-left{display:flex;align-items:center;gap:8px;}
+.li-icon{font-size:15px;}
+.li-name{font-size:12px;font-weight:500;color:var(--color-text-primary);}
+.li-cat{font-size:10px;color:var(--color-text-secondary);margin-top:1px;}
+.li-right{display:flex;align-items:center;gap:6px;}
+.li-price{font-size:12px;color:var(--color-text-secondary);}
+.stock-badge{font-size:10px;background:#FCEBEB;color:#A32D2D;border-radius:4px;padding:2px 6px;font-weight:500;}
+.stock-badge.zero{background:var(--color-background-secondary);color:var(--color-text-tertiary);}
+.sm-expand{background:var(--color-background-primary);border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-md);padding:10px;margin-bottom:6px;}
+.linked-item{display:flex;align-items:center;gap:8px;background:var(--color-background-secondary);border-radius:var(--border-radius-md);padding:7px 9px;border:0.5px solid var(--color-border-tertiary);margin-bottom:5px;}
+.li-info{flex:1;}
+.pov{font-size:10px;background:#EAF3DE;color:#3B6D11;border-radius:3px;padding:2px 5px;font-weight:500;}
+.add-link-btn{margin-top:6px;background:none;border:0.5px dashed var(--color-border-secondary);border-radius:var(--border-radius-md);padding:7px;font-size:11px;color:var(--color-text-secondary);cursor:pointer;width:100%;text-align:center;}
+.add-link-btn:hover{background:var(--color-background-secondary);}
+.mod-option{display:flex;align-items:center;justify-content:space-between;padding:6px 10px;border-radius:var(--border-radius-md);border:0.5px solid var(--color-border-tertiary);margin-bottom:4px;background:var(--color-background-tertiary);}
+.mo-name{font-size:11px;color:var(--color-text-primary);}
+.mo-price{font-size:11px;color:var(--color-text-secondary);}
+.save-btn{background:#185FA5;color:white;border:none;border-radius:var(--border-radius-md);padding:7px 16px;font-size:12px;font-weight:500;cursor:pointer;}
+.save-btn:hover{background:#0C447C;}
+.info-box{background:#E6F1FB;border:0.5px solid #B5D4F4;border-radius:var(--border-radius-md);padding:9px 11px;font-size:11px;color:#0C447C;line-height:1.6;margin-bottom:12px;}
+</style>
+</head>
+<body>
+<div class="app">
+<div class="top-bar">
+  <div class="tab active" onclick="switchTab('floor')">Floor plan</div>
+  <div class="tab" onclick="switchTab('pos')">Register</div>
+  <div class="tab" onclick="switchTab('kds')">KDS</div>
+  <div class="tab" onclick="switchTab('bo')">Back end</div>
+</div>
+
+<div class="screen active" id="screen-floor">
+  <div class="floor-wrap">
+    <div class="floor-top">
+      <div class="floor-title">Floor plan — tap a table to open it</div>
+      <div class="floor-legend">
+        <div class="leg-item"><div class="leg-dot" style="background:#fff;border:0.5px solid rgba(0,0,0,0.1);"></div>Available</div>
+        <div class="leg-item"><div class="leg-dot" style="background:#FFF8E6;border:0.5px solid #FAC775;"></div>Open order</div>
+        <div class="leg-item"><div class="leg-dot" style="background:#EAF3DE;border:0.5px solid #97C459;"></div>Sent to kitchen</div>
+      </div>
+    </div>
+    <div class="floor-grid" id="floor-grid"></div>
+  </div>
+</div>
+
+<div class="screen" id="screen-pos">
+<div class="pos-wrapper">
+  <div class="pos-left">
+    <div>
+      <div class="slabel">Food</div>
+      <div class="igrid">
+        <div class="ibtn" onclick="clickItem('burger')"><span class="iname">🍔 Burger</span><span class="iprice">€20.00</span></div>
+        <div class="ibtn" onclick="clickItem('pasta')"><span class="iname">🍝 Pasta</span><span class="iprice">€16.00</span></div>
+        <div class="ibtn" onclick="clickItem('caesar')"><span class="iname">🥗 Caesar</span><span class="iprice">€12.00</span></div>
+        <div class="ibtn" onclick="clickItem('wings')"><span class="iname">🍗 Wings</span><span class="iprice">€14.00</span></div>
+        <div class="ibtn" onclick="clickItem('fish')"><span class="iname">🐟 Fish & Chips</span><span class="iprice">€18.00</span></div>
+        <div class="ibtn" onclick="clickItem('cheesecake')"><span class="iname">🍰 Cheesecake</span><span class="iprice">€8.00</span></div>
+        <div class="ibtn" onclick="clickItem('brownie')"><span class="iname">🍫 Brownie</span><span class="iprice">€7.00</span></div>
+      </div>
+    </div>
+    <div style="margin-top:8px;">
+      <div class="slabel">Drinks</div>
+      <div class="igrid">
+        <div class="ibtn" onclick="clickItem('pint')"><span class="iname">🍺 Pint</span><span class="iprice">€6.50</span></div>
+        <div class="ibtn" onclick="clickItem('wine')"><span class="iname">🍷 Wine</span><span class="iprice">€9.00</span></div>
+        <div class="ibtn" onclick="clickItem('softdrink')"><span class="iname">🥤 Soft Drink</span><span class="iprice">€3.50</span></div>
+        <div class="ibtn" onclick="clickItem('water')"><span class="iname">💧 Water</span><span class="iprice">€2.00</span></div>
+      </div>
+    </div>
+    <div style="margin-top:8px;">
+      <div class="slabel">Set menus</div>
+      <div class="igrid">
+        <div class="ibtn combo" onclick="openSetMenu()"><span class="iname">Set menu</span><span class="iprice">€35 / head</span></div>
+      </div>
+    </div>
+  </div>
+  <div class="pos-right">
+    <div class="bill-hdr">
+      <div class="bill-hdr-left">
+        <div class="bill-title">Register</div>
+        <div class="bill-table-num" id="bill-table-num" style="display:none;"></div>
+        <div class="bill-sub" id="bill-sub">Select a table on the floor plan</div>
+      </div>
+      <button class="back-btn" id="back-to-floor-btn" onclick="switchTab('floor')" style="display:none;">← Tables</button>
+    </div>
+    <div class="bill-scroll">
+      <div id="courses-container"></div>
+      <button class="add-course-btn" id="add-course-btn" onclick="addCourse()" style="display:none;"><span class="plus-icon">+</span> Add course</button>
+    </div>
+    <div class="bill-ftr">
+      <div class="bill-total"><span>Total</span><span id="bill-total">€0.00</span></div>
+      <div class="btn-row" id="btn-row"></div>
+      <button class="charge-btn" onclick="chargeTable()">Charge</button>
+    </div>
+  </div>
+  <div class="overlay" id="overlay" style="display:none;">
+    <div class="modal" id="modal-inner"></div>
+  </div>
+</div>
+</div>
+
+<div class="screen" id="screen-kds">
+  <div class="kds-wrap">
+    <div class="kds-topbar">
+      <span class="kds-title">Kitchen display</span>
+      <div class="kds-sep"></div>
+      <label class="kds-toggle"><input type="checkbox" id="kds-food" checked onchange="renderKDS()"><span>Food</span></label>
+      <label class="kds-toggle"><input type="checkbox" id="kds-drinks" checked onchange="renderKDS()"><span>Drinks</span></label>
+      <label class="kds-toggle"><input type="checkbox" id="kds-setmenus" onchange="renderKDS()"><span>Set menus</span></label>
+      <div class="kds-sep"></div>
+      <label class="kds-toggle"><input type="checkbox" id="kds-c1" checked onchange="renderKDS()"><span>Course 1</span></label>
+      <label class="kds-toggle"><input type="checkbox" id="kds-c2" checked onchange="renderKDS()"><span>Course 2</span></label>
+      <label class="kds-toggle"><input type="checkbox" id="kds-c3" checked onchange="renderKDS()"><span>Course 3</span></label>
+    </div>
+    <div class="kds-body" id="kds-body"></div>
+  </div>
+</div>
+
+<div class="screen" id="screen-bo">
+<div class="bo-layout">
+  <div class="bo-sb">
+    <div class="bo-nav active" onclick="boSection('items')">Items</div>
+    <div class="bo-nav" onclick="boSection('modifiers')">Modifiers</div>
+    <div class="bo-nav" onclick="boSection('categories')">Categories</div>
+  </div>
+  <div class="bo-main" id="bo-main"></div>
+</div>
+</div>
+</div>
+
+<script>
+const ITEMS={burger:{id:'burger',name:'Burger',icon:'🍔',price:20,cat:'Food',modifier:'add-fries'},pasta:{id:'pasta',name:'Pasta',icon:'🍝',price:16,cat:'Food',modifier:null},caesar:{id:'caesar',name:'Caesar Salad',icon:'🥗',price:12,cat:'Food',modifier:null},wings:{id:'wings',name:'Chicken Wings',icon:'🍗',price:14,cat:'Food',modifier:null},fish:{id:'fish',name:'Fish & Chips',icon:'🐟',price:18,cat:'Food',modifier:'add-extras'},cheesecake:{id:'cheesecake',name:'Cheesecake',icon:'🍰',price:8,cat:'Food',modifier:null},brownie:{id:'brownie',name:'Brownie',icon:'🍫',price:7,cat:'Food',modifier:null},pint:{id:'pint',name:'Pint',icon:'🍺',price:6.5,cat:'Drinks',modifier:null},wine:{id:'wine',name:'Wine',icon:'🍷',price:9,cat:'Drinks',modifier:null},softdrink:{id:'softdrink',name:'Soft Drink',icon:'🥤',price:3.5,cat:'Drinks',modifier:'choose-flavor'},water:{id:'water',name:'Water',icon:'💧',price:2,cat:'Drinks',modifier:null}};
+const SET_MENU_DEF={id:'setmenu',name:'Set menu',icon:'',price:35,cat:'Set menus',type:'group'};
+const MODIFIERS={'add-fries':{name:'Add fries',options:[{name:'Sweet potato fries',price:2.5},{name:'Cheese fries',price:2},{name:'No fries',price:0}]},'add-extras':{name:'Add extras',options:[{name:'Add chicken',price:3},{name:'Add pesto',price:1.5}]},'choose-flavor':{name:'Choose flavor',options:[{name:'Strawberry',price:0},{name:'Raspberry',price:0}]}};
+let stockCounts={};Object.keys(ITEMS).forEach(k=>stockCounts[k]=0);stockCounts['setmenu']=0;
+let tables=[1,2,3,4,5,6,7].map(n=>({id:n,num:n,courses:[{id:1,name:'Course 1',items:[],courseFired:false}],activeCourseId:1,courseCounter:1,nextCourseToFire:0,anySent:false}));
+let activeTableId=null,bidCounter=0,itemModalQty=1,itemModalModSel=null;
+let smQty=1,smEntries={1:[],2:[],3:[]},smOpenCourseId=1,smEntryCounter=0;
+let boExpandedItem=null;
+function getTable(id){return tables.find(t=>t.id==(id??activeTableId));}
+function getActiveCourse(){const t=getTable();return t.courses.find(c=>c.id===t.activeCourseId)||t.courses[0];}
+function tableStatus(t){if(t.anySent)return'sent';if(t.courses.some(c=>c.items.length>0))return'open';return'available';}
+function calcTotal(t){let total=0;t.courses.forEach(c=>c.items.forEach(item=>{const qty=item.qty||1;const modTotal=(item.mods||[]).reduce((a,m)=>a+m.price,0);total+=(item.price+modTotal)*qty;}));return total;}
+function hasNewItemsInFiredCourses(){return getTable().courses.some(c=>c.courseFired&&c.items.some(i=>!i.fired));}
+function hasNextUnfiredCourse(){const t=getTable();const idx=t.nextCourseToFire;return idx<t.courses.length&&t.courses[idx]&&!t.courses[idx].courseFired&&t.courses[idx].items.length>0;}
+function switchTab(s){['floor','pos','kds','bo'].forEach((name,i)=>{document.getElementById('screen-'+name).classList.toggle('active',name===s);document.querySelectorAll('.tab')[i].classList.toggle('active',name===s);});if(s==='floor')renderFloor();if(s==='kds')renderKDS();if(s==='bo')boSection('items');if(s==='pos')updateRegisterUI();}
+function updateRegisterUI(){const hasTable=activeTableId!==null;const t=hasTable?getTable():null;document.getElementById('back-to-floor-btn').style.display=hasTable?'':'none';document.getElementById('add-course-btn').style.display=hasTable?'':'none';const tNumEl=document.getElementById('bill-table-num');if(hasTable&&t){tNumEl.textContent='Table '+t.num;tNumEl.style.display='block';const n=t.courses.reduce((a,c)=>a+c.items.length,0);document.getElementById('bill-sub').textContent=n>0?n+' item'+(n!==1?'s':''):'No items yet';}else{tNumEl.style.display='none';document.getElementById('bill-sub').textContent='Select a table on the floor plan';}if(!hasTable){document.getElementById('courses-container').innerHTML='<div style="padding:20px;text-align:center;color:#999;font-size:12px;">Open a table from the floor plan to start an order</div>';document.getElementById('bill-total').textContent='€0.00';document.getElementById('btn-row').innerHTML='';}}
+function openTable(id){activeTableId=id;switchTab('pos');renderBill();}
+function renderFloor(){document.getElementById('floor-grid').innerHTML=tables.map(t=>{const st=tableStatus(t);const total=calcTotal(t);let cls='table-card',statusLabel='Available',pill='';if(st==='open'){cls+=' open';statusLabel='Open order';pill=`<span class="t-pill">open</span>`;}else if(st==='sent'){cls+=' sent';statusLabel='Sent to kitchen';pill=`<span class="t-pill">sent</span>`;}if(t.id===activeTableId)cls+=' active-t';return `<div class="${cls}" onclick="openTable(${t.id})"><div class="t-num">Table ${t.num}</div><div class="t-status">${statusLabel}</div>${pill}${total>0?`<div class="t-total">€${total.toFixed(2)}</div>`:''}</div>`;}).join('');}
+function catVisible(cat){if(cat==='Food')return document.getElementById('kds-food').checked;if(cat==='Drinks')return document.getElementById('kds-drinks').checked;if(cat==='Set menus')return document.getElementById('kds-setmenus').checked;return true;}
+function kdsCourseVisible(cid){const el=document.getElementById(`kds-c${cid}`);return el?el.checked:false;}
+function renderKDS(){const body=document.getElementById('kds-body');const activeTables=tables.filter(t=>t.anySent||t.courses.some(c=>c.items.length>0));if(activeTables.length===0){body.innerHTML='<div class="kds-empty">No orders yet</div>';return;}let html='';activeTables.forEach(t=>{let hasAny=false;let coursesHtml='';t.courses.forEach(course=>{if(!kdsCourseVisible(course.id))return;let courseItemsHtml='';course.items.forEach(item=>{if(!catVisible(item.cat))return;if(item.kdsCompleted)return;hasAny=true;const firedCls=item.fired?'fired':'unfired';const clickAttr=item.fired?`onclick="kdsItemClick(${t.id},${item._bid})"`:'' ;const modLine=(item.mods||[]).map(m=>m.name).join(', ');courseItemsHtml+=`<div class="docket-item-block ${firedCls}" ${clickAttr}><div class="docket-item-name">${item.icon||''}${item.name}</div>${modLine?`<div class="docket-item-mod">↳ ${modLine}</div>`:''}</div>`;});if(courseItemsHtml){coursesHtml+=`<div class="docket-course"><div class="docket-course-label">${course.name}${course.courseFired?' · fired':''}</div>${courseItemsHtml}</div>`;}});if(!hasAny)return;const now=new Date();const timeStr=now.getHours().toString().padStart(2,'0')+':'+now.getMinutes().toString().padStart(2,'0');html+=`<div class="docket"><div class="docket-hdr"><div class="docket-table">Table ${t.num}</div><div class="docket-time">${timeStr}</div></div>${coursesHtml}</div>`;});body.innerHTML=html||'<div class="kds-empty">No visible items with current filters</div>';}
+function kdsItemClick(tid,bid){const t=tables.find(t=>t.id===tid);if(!t)return;for(const c of t.courses){const item=c.items.find(i=>i._bid===bid);if(item&&item.fired&&!item.kdsCompleted){item.kdsCompleted=true;break;}}renderKDS();}
+function renderButtons(){const t=getTable();const row=document.getElementById('btn-row');if(!t||!activeTableId){row.innerHTML='';return;}if(!t.anySent){row.innerHTML=`<button class="send-btn" onclick="sendOrder()">Send to kitchen</button>`;}else{let btns=`<button class="fire-btn" ${hasNextUnfiredCourse()?'':'disabled'} onclick="fireNextCourse()">Fire next course</button>`;if(hasNewItemsInFiredCourses())btns+=`<button class="now-btn" onclick="sendNow()">Send now</button>`;row.innerHTML=btns;}}
+function incrementStock(srcId,qty){if(srcId&&stockCounts[srcId]!==undefined)stockCounts[srcId]+=(qty||1);}
+function sendOrder(){const t=getTable();if(!t.courses.some(c=>c.items.length>0)){alert('No items to send!');return;}const c0=t.courses[0];c0.courseFired=true;c0.items.forEach(i=>{i.fired=true;incrementStock(i.srcId,i.qty||1);});t.nextCourseToFire=1;t.anySent=true;showConfirmModal('Order sent — Course 1 fired!','Course 1 is on its way. Returning to floor plan.',()=>switchTab('floor'));}
+function fireNextCourse(){const t=getTable();const idx=t.nextCourseToFire;if(idx>=t.courses.length||t.courses[idx].courseFired){alert('No next course to fire!');return;}const course=t.courses[idx];if(course.items.length===0){alert(course.name+' has no items!');return;}course.courseFired=true;course.items.forEach(i=>{i.fired=true;incrementStock(i.srcId,i.qty||1);});t.nextCourseToFire=idx+1;showConfirmModal(course.name+' fired!',course.name+' sent to the kitchen. Returning to floor plan.',()=>switchTab('floor'));}
+function sendNow(){const t=getTable();let count=0;t.courses.forEach(c=>{if(c.courseFired){c.items.forEach(i=>{if(!i.fired){i.fired=true;count++;incrementStock(i.srcId,i.qty||1);}});}});if(count===0){alert('No new items to send!');return;}showConfirmModal(count+' new item'+(count!==1?'s':'')+' sent!','New additions fired. Returning to floor plan.',()=>switchTab('floor'));}
+function chargeTable(){const t=getTable();const total=calcTotal(t);if(total===0){alert('No items to charge!');return;}showConfirmModal('Table '+t.num+' charged — €'+total.toFixed(2),'Payment complete. Table now available.',()=>{t.anySent=false;t.courses=[{id:1,name:'Course 1',items:[],courseFired:false}];t.activeCourseId=1;t.courseCounter=1;t.nextCourseToFire=0;activeTableId=null;switchTab('floor');});}
+function showConfirmModal(title,msg,onOk){closeOverlay();document.getElementById('modal-inner').innerHTML=`<div class="mhdr"><div><div class="mtitle">${title}</div><div class="msub">${msg}</div></div></div><div class="mftr"><span></span><button class="madd" id="conf-ok">OK</button></div>`;document.getElementById('overlay').style.display='flex';document.getElementById('conf-ok').onclick=()=>{closeOverlay();onOk();};}
+function closeOverlay(){document.getElementById('overlay').style.display='none';}
+function showModal(html){document.getElementById('modal-inner').innerHTML=html;document.getElementById('overlay').style.display='flex';}
+function addCourse(){const t=getTable();if(!t)return;t.courseCounter++;t.courses.push({id:t.courseCounter,name:'Course '+t.courseCounter,items:[],courseFired:false});t.activeCourseId=t.courseCounter;renderBill();}
+function setActiveCourse(id){if(!getTable())return;getTable().activeCourseId=id;renderBill();}
+function clickItem(id){if(!activeTableId){alert('Please select a table first.');switchTab('floor');return;}const item=ITEMS[id];itemModalQty=1;itemModalModSel=null;if(item.modifier)showItemModal(item);else showItemQtyModal(item);}
+function showItemQtyModal(item){showModal(`<div class="mhdr"><div><div class="mtitle">${item.icon} ${item.name}</div><div class="msub">€${item.price.toFixed(2)}</div></div><button class="xbtn" onclick="closeOverlay()">×</button></div><div class="mbody"><div class="msec"><div class="msec-head">Quantity</div><div style="display:flex;align-items:center;gap:12px;padding:8px 0;"><div class="qty-stepper"><button class="qty-btn" onclick="changeItemQty(-1)">−</button><span class="qty-val" id="iqty">1</span><button class="qty-btn" onclick="changeItemQty(1)">+</button></div></div></div></div><div class="mftr"><span></span><button class="madd" onclick="confirmItemNoMod('${item.id}')">Add to bill</button></div>`);}
+function showItemModal(item){const mod=MODIFIERS[item.modifier];const opts=mod.options.map((o,i)=>`<div class="mitem" id="mo${i}" onclick="selItemMod(${i},'${item.modifier}')"><div class="mil"><div class="chk" id="mchk${i}"></div><div class="mname">${o.name}</div></div><div style="font-size:11px;font-weight:500;color:#1a1a1a;">${o.price>0?'+€'+o.price.toFixed(2):'included'}</div></div>`).join('');showModal(`<div class="mhdr"><div><div class="mtitle">${item.icon} ${item.name}</div><div class="msub">€${item.price.toFixed(2)} — ${mod.name}</div></div><button class="xbtn" onclick="closeOverlay()">×</button></div><div class="mbody"><div class="msec"><div class="msec-head">Quantity</div><div style="display:flex;align-items:center;gap:12px;padding:6px 0;"><div class="qty-stepper"><button class="qty-btn" onclick="changeItemQty(-1)">−</button><span class="qty-val" id="iqty">1</span><button class="qty-btn" onclick="changeItemQty(1)">+</button></div></div></div><div class="msec"><div class="msec-head">${mod.name}</div>${opts}</div></div><div class="mftr"><span class="mcount" id="mc">No option selected</span><button class="madd" id="madd" onclick="confirmItemWithMod('${item.id}')" disabled>Add to bill</button></div>`);}
+function changeItemQty(d){itemModalQty=Math.max(1,itemModalQty+d);const el=document.getElementById('iqty');if(el)el.textContent=itemModalQty;}
+function selItemMod(i,modKey){itemModalModSel={idx:i,opt:MODIFIERS[modKey].options[i]};document.querySelectorAll('[id^="mo"]').forEach(el=>{if(el.classList.contains('mitem'))el.classList.remove('sel');});document.querySelectorAll('[id^="mchk"]').forEach(el=>el.classList.remove('on'));document.getElementById('mo'+i).classList.add('sel');document.getElementById('mchk'+i).classList.add('on');const mc=document.getElementById('mc');if(mc)mc.textContent=itemModalModSel.opt.name+(itemModalModSel.opt.price>0?' (+€'+itemModalModSel.opt.price.toFixed(2)+')':'');const madd=document.getElementById('madd');if(madd)madd.disabled=false;}
+function confirmItemNoMod(itemId){const item=ITEMS[itemId];closeOverlay();addItemToBill(item,[],itemModalQty);}
+function confirmItemWithMod(itemId){const item=ITEMS[itemId];const mods=itemModalModSel?[itemModalModSel.opt]:[];closeOverlay();addItemToBill(item,mods,itemModalQty);}
+function addItemToBill(item,mods,qty){for(let i=0;i<(qty||1);i++){getActiveCourse().items.push({_bid:bidCounter++,name:item.name,icon:item.icon,price:item.price,cat:item.cat,mods:mods||[],fired:false,qty:1,srcId:item.id,type:'normal',kdsCompleted:false,fromSetMenu:false});}renderBill();}
+function openSetMenu(){if(!activeTableId){alert('Please select a table first.');switchTab('floor');return;}smQty=1;smEntries={1:[],2:[],3:[]};smOpenCourseId=1;smEntryCounter=0;showSetMenuModal();}
+function showSetMenuModal(){let bodyHtml=`<div class="mbody">`;bodyHtml+=`<div class="sm-qty-row"><div class="sm-qty-label">Number of covers</div><div class="qty-stepper"><button class="qty-btn" onclick="smChangeCovers(-1)">−</button><span class="qty-val" id="sm-covers">${smQty}</span><button class="qty-btn" onclick="smChangeCovers(1)">+</button></div><div style="font-size:11px;color:#185FA5;font-weight:500;min-width:40px;">€${(smQty*35).toFixed(2)}</div></div>`;[1,2,3].forEach(cid=>{const entries=smEntries[cid]||[];const isOpen=smOpenCourseId===cid;const summary=entries.length>0?entries.map(e=>{const ml=e.modSel?` (${e.modSel.name})`:'';return `${e.icon}${e.name}${ml}`;}).join(', '):'No items';bodyHtml+=`<button class="sm-course-btn${isOpen?' open':''}" onclick="smToggleCourse(${cid})"><div><div style="font-size:12px;font-weight:500;">Course ${cid}</div><div class="sm-course-summary">${summary}</div></div><span>${isOpen?'▲':'▼'}</span></button>`;if(isOpen){bodyHtml+=`<div class="sm-course-panel">`;if(entries.length>0){bodyHtml+=`<div style="margin-bottom:8px;">`;entries.forEach(entry=>{const item=ITEMS[entry.srcId];const mod=item&&item.modifier?MODIFIERS[item.modifier]:null;bodyHtml+=`<div class="sm-entry"><div class="sm-entry-head"><span class="sm-entry-name">${entry.icon} ${entry.name}</span><button class="sm-entry-remove" onclick="smRemoveEntry(${cid},${entry.entryId})">✕</button></div>`;if(mod){bodyHtml+=`<div style="font-size:10px;color:#666;margin-bottom:4px;">${mod.name}:</div><div class="sm-mod-row">`;mod.options.forEach((opt,oi)=>{const isSel=entry.modSel&&entry.modSel.name===opt.name;bodyHtml+=`<div class="sm-mod-opt${isSel?' sel':''}" onclick="smSetEntryMod(${cid},${entry.entryId},${oi})">${opt.name}${opt.price>0?' +€'+opt.price.toFixed(2):''}</div>`;});bodyHtml+=`</div>`;}bodyHtml+=`</div>`;});bodyHtml+=`</div>`;}bodyHtml+=`<div style="font-size:10px;font-weight:500;color:#999;text-transform:uppercase;letter-spacing:.06em;margin-bottom:6px;">Add item to Course ${cid}</div>`;['Food','Drinks'].forEach(cat=>{bodyHtml+=`<div style="font-size:10px;color:#999;margin:4px 0 3px;">${cat}</div>`;Object.values(ITEMS).filter(i=>i.cat===cat).forEach(item=>{bodyHtml+=`<div class="mitem" onclick="smAddEntry(${cid},'${item.id}')"><div class="mil"><div class="micon">${item.icon}</div><div><div class="mname">${item.name}</div>${item.modifier?`<div class="mmeta">Has ${MODIFIERS[item.modifier].name}</div>`:''}</div></div><div class="pzero">+ add at €0</div></div>`;});});bodyHtml+=`</div>`;}});bodyHtml+=`</div>`;const totalEntries=Object.values(smEntries).reduce((a,b)=>a+b.length,0);showModal(`<div class="mhdr"><div><div class="mtitle">Set menu</div><div class="msub">€35.00 per cover — items at €0 per course</div></div><button class="xbtn" onclick="closeOverlay()">×</button></div>${bodyHtml}<div class="mftr"><span class="mcount">${totalEntries} item${totalEntries!==1?'s':''} selected</span><button class="madd" onclick="addSetMenuToBill()">Add to bill</button></div>`);}
+function smChangeCovers(d){smQty=Math.max(1,smQty+d);const el=document.getElementById('sm-covers');if(el)el.textContent=smQty;const p=el?.parentElement?.nextElementSibling;if(p)p.textContent='€'+(smQty*35).toFixed(2);}
+function smToggleCourse(cid){smOpenCourseId=smOpenCourseId===cid?null:cid;showSetMenuModal();}
+function smAddEntry(cid,itemId){if(!smEntries[cid])smEntries[cid]=[];const item=ITEMS[itemId];smEntries[cid].push({entryId:smEntryCounter++,srcId:itemId,name:item.name,icon:item.icon,cat:item.cat,modSel:null,hasModifier:!!item.modifier});showSetMenuModal();}
+function smRemoveEntry(cid,entryId){if(smEntries[cid])smEntries[cid]=smEntries[cid].filter(e=>e.entryId!==entryId);showSetMenuModal();}
+function smSetEntryMod(cid,entryId,optIdx){const entry=smEntries[cid]?.find(e=>e.entryId===entryId);if(!entry)return;const item=ITEMS[entry.srcId];const mod=item&&item.modifier?MODIFIERS[item.modifier]:null;if(!mod)return;entry.modSel=mod.options[optIdx];showSetMenuModal();}
+function addSetMenuToBill(){closeOverlay();const t=getTable();const course1=t.courses.find(c=>c.id===1)||t.courses[0];course1.items.push({_bid:bidCounter++,name:'Set menu',icon:'',price:35,cat:'Set menus',mods:[],fired:false,qty:smQty,srcId:'setmenu',type:'setmenu-hdr',kdsCompleted:false,fromSetMenu:false});[1,2,3].forEach(cid=>{const entries=smEntries[cid]||[];if(entries.length===0)return;let course=t.courses.find(c=>c.id===cid);if(!course){while(t.courseCounter<cid){t.courseCounter++;t.courses.push({id:t.courseCounter,name:'Course '+t.courseCounter,items:[],courseFired:false});}course=t.courses.find(c=>c.id===cid);}if(!course)return;entries.forEach(entry=>{const mods=entry.modSel?[entry.modSel]:[];course.items.push({_bid:bidCounter++,name:entry.name,icon:entry.icon,price:0,cat:entry.cat,mods,fired:false,qty:1,srcId:entry.srcId,type:'normal',fromSetMenu:true,kdsCompleted:false});});});renderBill();}
+function voidItem(bid){const t=getTable();for(const c of t.courses){const idx=c.items.findIndex(i=>i._bid===bid);if(idx!==-1){c.items.splice(idx,1);break;}}renderBill();}
+function moveItemToCourse(bid,targetCid){const t=getTable();let moved=null;for(const c of t.courses){const idx=c.items.findIndex(i=>i._bid===bid);if(idx!==-1&&c.id!==targetCid){moved=c.items.splice(idx,1)[0];break;}else if(idx!==-1)return;}if(moved){const tc=t.courses.find(c=>c.id===targetCid);if(tc)tc.items.push(moved);}renderBill();}
+function renderBill(){const t=getTable();updateRegisterUI();if(!t)return;let totalItems=0;let html='';t.courses.forEach((course,ci)=>{const isActive=course.id===t.activeCourseId;const isCFired=course.courseFired;const isNext=!isCFired&&ci===t.nextCourseToFire&&t.anySent;const hasNewItems=isCFired&&course.items.some(i=>!i.fired);let hdrCls='course-header';if(isActive)hdrCls+=' active-course';if(isCFired&&!hasNewItems)hdrCls+=' fired-course';let badges='';if(isCFired)badges+=`<span class="fired-badge">fired</span>`;if(hasNewItems)badges+=` <span class="new-badge">new items</span>`;if(isNext)badges+=`<span class="next-badge">up next</span>`;let itemsHtml='';course.items.forEach(item=>{const firedCls=item.fired?' fired':'';const isNewInFiredCourse=isCFired&&!item.fired;const newCls=isNewInFiredCourse?' new-item':'';const isHdr=item.type==='setmenu-hdr';const qty=item.qty||1;const modTotal=(item.mods||[]).reduce((a,m)=>a+m.price,0);const linePrice=(item.price+modTotal)*qty;const qtyLabel=qty>1?` <span style="font-size:10px;color:#666;">×${qty}</span>`:'';const fromSMTag=item.fromSetMenu?`<span style="font-size:9px;color:#999;margin-left:4px;">set menu</span>`:'';let modHtml='';if(item.mods&&item.mods.length>0){const mod=item.mods[0];if(item.fromSetMenu){modHtml=`<div class="bmeta">↳ ${mod.name}</div>`;if(mod.price>0)modHtml+=`<div class="bmod-charge">+ €${mod.price.toFixed(2)} (modifier charged)</div>`;}else{modHtml=`<div class="bmeta">↳ ${mod.name}${mod.price>0?' +€'+mod.price.toFixed(2):''}</div>`;}}let priceHtml='';if(item.fromSetMenu){priceHtml=`<div style="text-align:right;"><div class="bprice struck">€0.00</div>${modTotal>0?`<div style="font-size:10px;font-weight:500;color:#1D9E75;">+€${modTotal.toFixed(2)}</div>`:''}</div>`;}else{priceHtml=`<div class="bprice">€${linePrice.toFixed(2)}</div>`;}itemsHtml+=`<div class="bitem-wrap${firedCls}" data-bid="${item._bid}" data-cid="${course.id}"><div class="bitem-bg"><span class="bitem-bg-icon">✕</span></div><div class="bitem draggable${isHdr?' setmenu-hdr':''}${newCls}" data-bid="${item._bid}" data-cid="${course.id}"><div style="flex:1;min-width:0;"><div class="bname">${item.icon}${item.name}${qtyLabel}${fromSMTag}</div>${modHtml}</div>${priceHtml}</div></div>`;totalItems++;});const emptyMsg=course.items.length===0?`<div style="padding:4px 2px;font-size:11px;color:#999;font-style:italic;">${isActive?'Tap item to add':'Empty'}</div>`:'';html+=`<div class="course-section"><div class="${hdrCls}" onclick="setActiveCourse(${course.id})"><div class="course-label"><span class="active-dot"></span>${course.name} ${badges}</div><div style="font-size:10px;color:#999;">${course.items.length} item${course.items.length!==1?'s':''}</div></div><div class="course-items" id="ci-${course.id}" data-cid="${course.id}">${itemsHtml}${emptyMsg}</div></div>`;});if(totalItems>0)html+=`<div class="hint-bar">← drag left to remove · drag up/down between courses</div>`;document.getElementById('courses-container').innerHTML=html;document.getElementById('bill-sub').textContent=totalItems>0?totalItems+' item'+(totalItems!==1?'s':''):'No items yet';document.getElementById('bill-total').textContent='€'+calcTotal(t).toFixed(2);renderButtons();attachPointerListeners();}
+function attachPointerListeners(){document.querySelectorAll('.bitem.draggable').forEach(el=>{const bid=parseInt(el.dataset.bid);const wrap=el.closest('.bitem-wrap');const bgIcon=wrap?wrap.querySelector('.bitem-bg-icon'):null;let startX=0,startY=0,dx=0,dy=0,active=false,decided=false,mode=null;function onDown(e){const pt=e.touches?e.touches[0]:e;startX=pt.clientX;startY=pt.clientY;dx=0;dy=0;active=true;decided=false;mode=null;el.style.transition='none';window.addEventListener('mousemove',onMove);window.addEventListener('mouseup',onUp);el.addEventListener('touchmove',onMove,{passive:false});el.addEventListener('touchend',onUp);}function onMove(e){if(!active)return;const pt=e.touches?e.touches[0]:e;dx=pt.clientX-startX;dy=pt.clientY-startY;if(!decided&&(Math.abs(dx)>5||Math.abs(dy)>5)){mode=Math.abs(dx)>Math.abs(dy)?'swipe':'drag';decided=true;}if(!decided)return;if(e.cancelable)e.preventDefault();if(mode==='swipe'){const x=Math.min(0,dx);el.style.transform=`translateX(${x}px)`;const ratio=Math.min(1,Math.abs(x)/60);el.style.background=`rgba(252,235,235,${ratio})`;if(bgIcon)bgIcon.style.opacity=ratio;highlightCourse(null);}else{el.style.transform=`translateY(${dy}px)`;el.style.opacity='0.5';const pt2=e.touches?e.touches[0]:e;highlightCourse(getCourseUnder(pt2.clientX,pt2.clientY,bid));}}function onUp(e){if(!active){cleanup();return;}active=false;highlightCourse(null);if(mode==='swipe'&&Math.abs(dx)>=60){el.style.transition='transform 0.18s,opacity 0.18s';el.style.transform='translateX(-110%)';el.style.opacity='0';setTimeout(()=>voidItem(bid),180);}else if(mode==='drag'){const pt=e.changedTouches?e.changedTouches[0]:{clientX:e.clientX,clientY:e.clientY};const tgt=getCourseUnder(pt.clientX,pt.clientY,bid);reset();if(tgt!==null)moveItemToCourse(bid,tgt);}else reset();cleanup();}function reset(){el.style.transition='transform 0.2s,background 0.2s,opacity 0.2s';el.style.transform='';el.style.background='';el.style.opacity='';if(bgIcon)bgIcon.style.opacity='0';}function cleanup(){window.removeEventListener('mousemove',onMove);window.removeEventListener('mouseup',onUp);el.removeEventListener('touchmove',onMove);el.removeEventListener('touchend',onUp);}el.addEventListener('mousedown',onDown);el.addEventListener('touchstart',onDown,{passive:true});});}
+function getCourseUnder(cx,cy,excludeBid){if(!getTable())return null;const srcEl=document.querySelector(`.bitem[data-bid="${excludeBid}"]`);const srcCid=srcEl?parseInt(srcEl.dataset.cid):null;for(const c of getTable().courses){const el=document.getElementById('ci-'+c.id);if(!el)continue;const r=el.getBoundingClientRect();if(cx>=r.left&&cx<=r.right&&cy>=r.top&&cy<=r.bottom&&c.id!==srcCid)return c.id;}return null;}
+function highlightCourse(cid){document.querySelectorAll('.course-items').forEach(el=>el.classList.toggle('drop-target',el.dataset.cid==cid&&cid!==null));}
+renderFloor();switchTab('floor');
+function boSection(sec){document.querySelectorAll('.bo-nav').forEach((el,i)=>el.classList.toggle('active',['items','modifiers','categories'][i]===sec));const main=document.getElementById('bo-main');if(sec==='items')main.innerHTML=renderBoItems();else if(sec==='modifiers')main.innerHTML=renderBoModifiers();else main.innerHTML=renderBoCategories();}
+function renderBoItems(){const allItems=[...Object.values(ITEMS),SET_MENU_DEF];const rows=allItems.map(item=>{const isExp=boExpandedItem===item.id;const isGroup=item.type==='group';const tc=isGroup?'tag-blue':'tag-green';const catTag=item.cat==='Set menus'?`<span class="tag tag-purple" style="margin-left:4px;">Set menus</span>`:'';const modTag=item.modifier?`<span class="tag tag-amber" style="margin-left:4px;">${MODIFIERS[item.modifier].name}</span>`:'';const count=stockCounts[item.id]||0;const stockEl=`<span class="stock-badge${count===0?' zero':''}">${count===0?'—':count+' sent'}</span>`;let expandHtml='';if(isExp&&isGroup){const linkedRows=Object.values(ITEMS).map(i=>{const c=stockCounts[i.id]||0;return `<div class="linked-item"><span style="font-size:15px;">${i.icon}</span><div class="li-info"><div style="font-size:12px;font-weight:500;color:#1a1a1a;">${i.name}</div><div style="font-size:10px;color:#666;">€${i.price.toFixed(2)} original · ${i.cat}${i.modifier?' · '+MODIFIERS[i.modifier].name+' price kept':''}</div></div><span class="pov">€0</span><span class="stock-badge${c===0?' zero':''}">${c===0?'—':c+' sent'}</span></div>`;}).join('');expandHtml=`<div class="sm-expand"><div style="font-size:10px;font-weight:500;color:#666;margin-bottom:8px;">Linked items — price overridden to €0 inside set menu</div>${linkedRows}<button class="add-link-btn">+ Link an existing item</button></div>`;}return `<div><div class="lib-item${isExp?' expanded':''}" onclick="boToggleItem('${item.id}')"><div class="li-left"><div class="li-icon">${item.icon}</div><div><div class="li-name">${item.name}${modTag}</div><div class="li-cat">${item.cat}</div></div></div><div class="li-right">${catTag}${stockEl}<span class="li-price">€${item.price.toFixed(2)}</span><span class="tag ${tc}">${item.type||'item'}</span></div></div>${expandHtml}</div>`;}).join('');return `<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;"><div style="font-size:15px;font-weight:500;color:#1a1a1a;">Items library</div><button class="save-btn">Save</button></div><div class="info-box">Click any item to expand. Stock counts update when fired to kitchen — same item whether ordered à la carte or inside a set menu.</div><div class="bo-card"><div class="bo-ch"><div class="bo-ct">All items</div></div>${rows}</div>`;}
+function boToggleItem(id){boExpandedItem=boExpandedItem===id?null:id;boSection('items');}
+function renderBoModifiers(){const cards=Object.values(MODIFIERS).map(mod=>{const opts=mod.options.map(o=>`<div class="mod-option"><span class="mo-name">${o.name}</span><span class="mo-price">${o.price>0?'+€'+o.price.toFixed(2):'no charge'}</span></div>`).join('');return `<div class="bo-card"><div class="bo-ch"><div class="bo-ct">${mod.name}</div><span class="tag tag-amber">modifier</span></div>${opts}</div>`;}).join('');return `<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;"><div style="font-size:15px;font-weight:500;color:#1a1a1a;">Modifiers</div><button class="save-btn">Save</button></div><div class="info-box">Modifier prices are never overridden — they always apply on top.</div>${cards}`;}
+function renderBoCategories(){return `<div style="font-size:15px;font-weight:500;color:#1a1a1a;margin-bottom:12px;">Categories</div><div class="bo-card"><div class="bo-ch"><div class="bo-ct">Food</div><span class="tag tag-green">active</span></div><div style="font-size:12px;color:#666;">Burger, Pasta, Caesar Salad, Chicken Wings, Fish & Chips, Cheesecake, Brownie</div></div><div class="bo-card"><div class="bo-ch"><div class="bo-ct">Drinks</div><span class="tag tag-green">active</span></div><div style="font-size:12px;color:#666;">Pint, Wine, Soft Drink, Water</div></div><div class="bo-card"><div class="bo-ch"><div class="bo-ct">Set menus</div><span class="tag tag-purple">active</span></div><div style="font-size:12px;color:#666;">Set menu — price line only. Items inside retain Food or Drinks category.</div></div>`;}
+</script>
+</body>
+</html>
